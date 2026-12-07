@@ -33,6 +33,7 @@
     <button id="static" aria-pressed="false">sem animação</button>
     <button id="susto">susto</button>
     <button id="auto" aria-pressed="false">trocar pose sozinho (4s)</button>
+    <button id="gravar">gravar defeito (G)</button>
   </div>
   <label>largura <input id="largura" type="range" min="60" max="700" value="420"> <span id="lv">420</span>px</label>
 </header>
@@ -44,7 +45,8 @@
 <footer>
   <span>pose: <b id="pose-atual"></b></span>
   <span>maior salto da cobra (últimos 5s): <b id="salto">0</b> px/quadro</span>
-  <span>atalhos: 1 a 6 trocam a pose</span>
+  <span>atalhos: 1 a 6 trocam a pose, G salva os últimos 5s</span>
+  <span id="aviso"></span>
 </footer>
 
 <script type="module">
@@ -88,6 +90,45 @@
     if (on) timer = setInterval(() => mudar(POSES[(POSES.indexOf(gato.getAttribute('pose')) + 1) % POSES.length]), 4000);
   };
 
+  // ---- gravador de defeito: guarda os últimos 5s e salva num arquivo ----
+  // A tecla G existe pra não precisar levar o mouse até o botão (a cobra iria atrás).
+  let mouse = null, quadros = [];
+  addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY]; }, { passive: true });
+  const arred = (v) => Math.round(v * 1000) / 1000;
+  const formas = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, arred(v)]));
+  function anotar(agora) {
+    const s = gato.snake;
+    if (!s) return;
+    const r = gato.getBoundingClientRect();
+    quadros.push({
+      t: Math.round(agora),
+      pose: gato.getAttribute('pose'),
+      facing: gato.getAttribute('facing') || 'right',
+      mouse,
+      mouseSvg: s.mouse && s.mouse.map(arred),
+      caixa: [r.x, r.y, r.width, r.height].map(Math.round),
+      pontos: s.pts.map((p) => p.map(arred)),
+      cabeca: s.head.getAttribute('transform'),
+      forma: formas(s.amp),
+      alvo: formas(s.goal),
+      olhar: arred(s.look),
+    });
+    while (quadros.length && agora - quadros[0].t > 5000) quadros.shift();
+  }
+  function salvar() {
+    if (!quadros.length) return;
+    const dados = JSON.stringify({ janela: [innerWidth, innerHeight], quadros });
+    const a = document.createElement('a');
+    const nome = `defeito-${gato.getAttribute('pose')}-${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}.json`;
+    a.href = URL.createObjectURL(new Blob([dados], { type: 'application/json' }));
+    a.download = nome;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('aviso').textContent = `salvo: ${nome} (pasta Downloads)`;
+  }
+  $('gravar').onclick = salvar;
+  addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey && !e.repeat) salvar(); });
+
   // ---- medidor de teleporte: mede quanto a cabeça da cobra anda de um quadro pro outro ----
   // Movimento normal fica abaixo de ~25px/quadro numa largura de 420px. Acima disso é salto.
   await customElements.whenDefined('cat-snake');
@@ -104,6 +145,7 @@
     const max = Math.round(Math.max(0, ...janela.map(([, d]) => d)));
     $('salto').textContent = max;
     $('salto').classList.toggle('ruim', max > 25);
+    anotar(agora);
     requestAnimationFrame(medir);
   }
   requestAnimationFrame(medir);

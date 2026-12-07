@@ -147,16 +147,15 @@ const PARTS = {
   /** Cabeça da cobra apontando pra +x, nuca em (0,0). */
   snakeHead: `
     <g data-part="tongue" transform="translate(-24 0)">
-      <path class="tongue" d="M44 2 L58 2 L65 -3 M58 2 L65 7"/>
+      <path class="tongue" d="M44 9 L58 9 L65 4 M58 9 L65 14"/>
     </g>
-    <path class="snk" d="M-16 -12 C-4 -13 6 -17 26 -17.5 C36 -17 44 -12 47 -6 C50 -1 50 5 46 9 C40 14 22 16 6 14.5 C-4 13.5 -10 12 -16 12 Z"/>
-    <path class="snk-stripe" d="M-15 -12 C-12 -12.4 -9 -12.6 -6 -13 L-1 -13.6 C-2 -4 -2 6 -1 13.6 L-6 13 C-9 12.6 -12 12.3 -15 12 Z"/>
-    <path class="ln-o" d="M-10 -12.6 C-2 -13.4 6 -17 26 -17.5 C36 -17 44 -12 47 -6 C50 -1 50 5 46 9 C40 14 22 16 6 14.5 C-2 13.7 -6 13 -10 12.6"/>
-    <path class="ln-thin" d="M45 7.5 C35 10 18 9 6 4"/>
-    <circle class="dark detail" cx="42" cy="-3" r="1.7"/>
+    <path class="snk" d="M -9 -13.5 Q -2.4 -13.8 2.7 -15.6 C 8.6 -16.6 14.6 -16 23.9 -14.3 C 37.8 -11.7 50.6 -1.6 50.6 7.3 C 50.6 16.2 38.4 21.5 26.5 21.5 C 16.6 21.5 11.3 16.7 1.3 15.4 Q -3.7 13.5 -9 13.7 Z"/>
+    <path class="ln-o" d="M -9 -13.5 Q -2.4 -13.8 2.7 -15.6 C 8.6 -16.6 14.6 -16 23.9 -14.3 C 37.8 -11.7 50.6 -1.6 50.6 7.3 C 50.6 16.2 38.4 21.5 26.5 21.5 C 16.6 21.5 11.3 16.7 1.3 15.4 Q -3.7 13.5 -9 13.7"/>
+    <path class="ln-thin" d="M 16.2 11.7 C 22.3 15.6 31.8 19.4 39.5 17.4"/>
+    <circle class="dark detail" cx="43.3" cy="7.6" r="1.7"/>
     <g data-part="snake-eye">
-      <ellipse class="cream" cx="20" cy="-6" rx="7.2" ry="5.6" stroke="var(--cs-line)" stroke-width="1.6"/>
-      <ellipse class="dark" cx="21" cy="-6" rx="1.7" ry="4.3"/>
+      <ellipse class="cream" cx="23.5" cy="-1.6" rx="7" ry="6.3" stroke="var(--cs-line)" stroke-width="2.2"/>
+      <path class="dark" d="M23.5 -6.4 q2.6 4.8 0 9.6 q-2.6 -4.8 0 -9.6 Z"/>
     </g>`,
 };
 
@@ -212,7 +211,7 @@ const POSES = {
       segments: 18,
       segLen: 13,
       widthBase: 40,
-      widthNeck: 24,
+      widthNeck: 26,
       rest: [0.05, 0, -0.05, -0.12, -0.18, -0.22, -0.24, -0.24, -0.22, -0.2, -0.17, -0.14, -0.1, -0.06, -0.02, 0.04, 0.08, 0.05],
       checkFrom: 4,
       bounds: [4, 60, 396, 340],
@@ -262,7 +261,7 @@ const POSES = {
       segments: 22,
       segLen: 12.5,
       widthBase: 38,
-      widthNeck: 24,
+      widthNeck: 26,
       rest: [0, 0, 0, 0.12, 0.3, 0.42, 0.42, 0.3, 0.1, 0, 0, 0, 0, 0, 0, 0.3, 0.45, 0.45, 0.3, -0.05, -0.2, -0.15],
       checkFrom: 4,
       avoidFrom: 4,
@@ -306,8 +305,8 @@ POSES['sit-back-down'] = {
     baseAngle: 0,
     segments: 17,
     segLen: 12,
-    widthBase: 28,
-    widthNeck: 22,
+    widthBase: 30,
+    widthNeck: 26,
     // curva em S rente ao chão (sobe, desce, sobe) e a cabeça levanta no final
     rest: [0, -0.1, -0.16, -0.1, 0.14, 0.28, 0.3, 0.12, -0.16, -0.3, -0.3, -0.12, -0.35, -0.6, -0.4, 0.55, 0.35],
     checkFrom: 3,
@@ -326,7 +325,7 @@ POSES['sit-back-up'] = {
     segments: 18,
     segLen: 12,
     widthBase: 30,
-    widthNeck: 22,
+    widthNeck: 26,
     rest: [0, 0, 0.04, 0.06, 0.04, 0, -0.06, -0.1, -0.08, -0.02, 0.06, 0.14, 0.2, 0.2, 0.12, 0.02, -0.08, -0.1],
     checkFrom: 3,
     avoidFrom: 13,
@@ -363,17 +362,18 @@ POSES['lie-top'] = {
       </g>`,
   front: '',
   snake: {
-    base: [82, 128],
-    baseAngle: 3.3,
-    segments: 16,
-    segLen: 11.5,
-    widthBase: 32,
-    widthNeck: 22,
-    rest: [0, 0.1, 0.22, 0.3, 0.32, 0.3, 0.26, 0.2, 0.14, 0.08, 0.02, -0.04, -0.08, -0.1, -0.06, 0],
+    base: [67.8, 122.1],
+    baseAngle: 3.040,
+    segments: 18,
+    segLen: 10.37,
+    widthBase: 28,
+    widthNeck: 27,
+    // repouso = o "C" da master
+    rest: [0.000, 0.190, 0.255, 0.397, 0.191, 0.199, 0.232, 0.255, 0.169, 0.144, 0.163, 0.137, 0.147, 0.209, 0.186, 0.090, 0.100, 0.205],
     checkFrom: 3,
     avoidFrom: 12,   // o corpo pode passar atrás do gato; só a cabeça precisa ficar livre
-    bounds: [0, -32, 404, 152],
-    avoid: [{ rect: [58, 64, 300, 160] }, { circle: [318, 104, 74] }],
+    bounds: [-4, -32, 412, 152],
+    avoid: [{ rect: [58, 76, 300, 160] }, { circle: [332, 108, 74] }],
     ranges: { lean: [-0.6, 0.7], curl: [-1.5, 1.2], s: [-1, 1], neck: [-0.9, 0.9] },
   },
 };
@@ -413,7 +413,7 @@ POSES.peek = {
     segments: 14,
     segLen: 12,
     widthBase: 30,
-    widthNeck: 22,
+    widthNeck: 26,
     rest: [0, 0.04, 0.08, 0.1, 0.08, 0.04, 0, -0.04, -0.06, -0.04, 0.06, 0.16, 0.22, 0.16],
     checkFrom: 4,              // os 4 primeiros segmentos ficam na "boca" da caixa
     avoidFrom: 2,
@@ -662,7 +662,7 @@ class SnakeRig {
         else p = 1 - Math.pow((e - 0.33) / 0.17, 2);
       }
     }
-    this.tongue.setAttribute('transform', `translate(${(-24 * (1 - p)).toFixed(1)} 0) rotate(${wig.toFixed(1)} 50 2)`);
+    this.tongue.setAttribute('transform', `translate(${(-24 * (1 - p)).toFixed(1)} 0) rotate(${wig.toFixed(1)} 50 9)`);
   }
 
   /* corpo afinado: contorno a partir do esqueleto + listras diagonais */
@@ -694,14 +694,17 @@ class SnakeRig {
     this.pFill.setAttribute('d', outline);
     // contorno só nas laterais (a base fica escondida no pelo, a ponta embaixo da cabeça)
     this.pLine.setAttribute('d', `M${L.map(f).join(' L')} M${Rr.map(f).join(' L')}`);
-    // 3. listras diagonais
+    // 3. listras em meia-lua (a barriga da curva aponta pra cabeça), contadas a partir da cabeça
     let d = '';
-    const period = 9, band = 4, skew = 3;
-    for (let s0 = 6; s0 + band + skew < m - 1; s0 += period) {
-      const a0 = s0, a1 = s0 + band;
-      const left = L.slice(a0 + skew, a1 + skew + 1);
-      const right = Rr.slice(a0, a1 + 1).reverse();
-      d += `M${left.map(f).join(' L')} L${right.map(f).join(' L')} Z `;
+    const period = 11, band = 5, bulge = 3;
+    const arco = (i, de, ate) => {   // curva de um lado ao outro do corpo no ponto i
+      const c = S[Math.min(m - 1, i + bulge)];
+      const meio = [2 * c[0] - (de[i][0] + ate[i][0]) / 2, 2 * c[1] - (de[i][1] + ate[i][1]) / 2];
+      return `Q${f(meio)} ${f(ate[i])}`;
+    };
+    for (let a1 = m - 1; a1 - band > 2; a1 -= period) {
+      const a0 = a1 - band;
+      d += `M${f(L[a0])} ${arco(a0, L, Rr)} L${Rr.slice(a0, a1 + 1).map(f).join(' L')} ${arco(a1, Rr, L)} L${L.slice(a0, a1 + 1).reverse().map(f).join(' L')} Z `;
     }
     this.pStripes.setAttribute('d', d);
   }

@@ -24,6 +24,5 @@ Referência visual: `design/master.png`. O desenho do gato não muda sem o Felip
 `lie`, `lie-top`, `sit-front`, `sit-back-down`, `sit-back-up`, `peek` (a pose `walk` foi removida de propósito).
 
 ## Pendências conhecidas
-- [ ] Boca da cobra (`ln-thin` em `PARTS.snakeHead`) está longa demais; na master é uma curva curta perto do focinho.
 - [ ] Troca de pose é instantânea (teleporta); falta transição suave.
 - [ ] Possíveis saltos da cobra em `sit-back-up` (medidor da bancada marca acima de 25 px/quadro).

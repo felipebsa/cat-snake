@@ -2,6 +2,7 @@
 //   node ferramentas/foto.mjs pose lie-top saida.png          foto parada de uma pose
 //   node ferramentas/foto.mjs rever gravacao.json saida.png   12 quadros de uma gravação
 //   node ferramentas/foto.mjs testar saida.json               move o mouse, aperta G e guarda o arquivo
+//   node ferramentas/foto.mjs medir [saida.json]              mede quiques, cabeça no gato e trancos em todas as poses
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -51,6 +52,10 @@ const js = async (expression) => {
 };
 
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
+if (modo === 'medir') {
+  // sorteio com semente fixa: o mesmo roteiro dá o mesmo resultado antes e depois de mexer no código
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{ let s = 12345; Math.random = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }` });
+}
 await cdp('Page.navigate', { url: `http://127.0.0.1:${servidor.address().port}/index.html` });
 await espera(1500);
 
@@ -99,6 +104,54 @@ if (modo === 'pose') {
   await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'g', text: 'g' });
   await espera(500);
   writeFileSync(entrada, await js('window.__salvo'));
+} else if (modo === 'medir') {
+  // Mesmo roteiro de mouse em cada pose (varre, vai longe pros lados, passa em cima do gato, susto)
+  // e mede: quiques (o pescoço vira e volta de uma vez), cabeça em cima do gato e trancos do corpo.
+  await js(`window.__q = []; (function f() {
+    const g = document.getElementById('gato'), s = g.snake;
+    if (s) {
+      const n = s.n, tip = s.pts[n], a = s.angles[n - 1];
+      const c = [tip[0] + Math.cos(a) * 22, tip[1] + Math.sin(a) * 22];
+      let dentro = false;
+      for (const z of s.cfg.avoid || []) {
+        if (z.circle && Math.hypot(c[0] - z.circle[0], c[1] - z.circle[1]) < z.circle[2] + 8) dentro = true;
+      }
+      __q.push({ pose: g.getAttribute('pose'), look: s.look, pts: s.pts.map((p) => [p[0], p[1]]), dentro });
+    }
+    requestAnimationFrame(f);
+  })(); null`);
+  const mover = async (x, y) => { await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); await espera(30); };
+  const resultado = {};
+  for (const pose of ['lie', 'lie-top', 'sit-front', 'sit-back-down', 'sit-back-up', 'peek']) {
+    await js(`document.querySelector('[data-pose="${pose}"]').click(); null`);
+    await espera(1500);
+    await js('__q.length = 0; null');
+    for (let i = 0; i <= 40; i++) await mover(20 + i * 24, 360);            // varre da esquerda pra direita
+    for (let i = 0; i <= 20; i++) await mover(985, 360 - i * 17);           // longe à direita, sobe
+    for (let i = 0; i <= 40; i++) await mover(985 - i * 24, 20);            // por cima, até a esquerda
+    for (let i = 0; i <= 20; i++) await mover(15, 20 + i * 30);             // longe à esquerda, desce
+    for (let i = 0; i <= 60; i++) {                                         // voltas em cima do gato
+      const a = i / 60 * Math.PI * 4;
+      await mover(500 + Math.cos(a) * 120, 330 + Math.sin(a) * 120);
+    }
+    await js(`document.getElementById('gato').startle(); null`);            // susto com o mouse no gato
+    for (let i = 0; i <= 40; i++) await mover(500 + (i % 2) * 4, 300);
+    await espera(1500);
+    const q = await js('__q.filter((x) => x.pose === "' + pose + '")');
+    let quiques = 0, dentro = 0, tranco = 0, ponta = 0;
+    for (let i = 1; i < q.length; i++) {
+      const a = q[i - 1], b = q[i];
+      if (Math.abs(b.look - a.look) > 0.08) quiques++;
+      if (b.dentro) dentro++;
+      const m = Math.floor(b.pts.length / 2);
+      tranco = Math.max(tranco, Math.hypot(b.pts[m][0] - a.pts[m][0], b.pts[m][1] - a.pts[m][1]));
+      const t = b.pts.length - 1;
+      ponta = Math.max(ponta, Math.hypot(b.pts[t][0] - a.pts[t][0], b.pts[t][1] - a.pts[t][1]));
+    }
+    resultado[pose] = { quadros: q.length, quiques, cabecaNoGato: dentro, maiorTrancoMeio: +tranco.toFixed(1), maiorSaltoPonta: +ponta.toFixed(1) };
+  }
+  console.table(resultado);
+  if (entrada) writeFileSync(entrada, JSON.stringify(resultado, null, 2));
 }
 
 ws.close();

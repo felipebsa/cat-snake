@@ -58,6 +58,7 @@ const STYLE = `
   --cs-stripe:    #94883D;  /* listras da cobra                */
   --cs-snake-top: #625C25;  /* degradê da cobra                */
   --cs-tongue:    #C9485C;  /* língua                          */
+  --cs-ear:       #36140A;  /* triângulo dentro da orelha      */
   --cs-rim:       #F2EEE3;  /* contorno externo (só theme=dark) */
   --cs-rim-opacity: 0.35;
 }
@@ -78,6 +79,7 @@ svg { width: 100%; height: auto; display: block; overflow: visible; }
 .cream { fill: var(--cs-cream); }
 .pink  { fill: var(--cs-pink); }
 .dark  { fill: var(--cs-line); }
+.dark-ear { fill: var(--cs-ear); }
 .ln    { stroke: var(--cs-line); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
 .ln-o  { fill: none; stroke: var(--cs-line); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
 .ln-thin { fill: none; stroke: var(--cs-line); stroke-width: 2.6; stroke-linecap: round; }
@@ -92,7 +94,7 @@ svg { width: 100%; height: auto; display: block; overflow: visible; }
 svg[data-small] .ln, svg[data-small] .ln-o { stroke-width: 8; }
 svg[data-small] .ln-thin, svg[data-small] .detail { display: none; }
 svg[data-small] .face { stroke-width: 8; }
-svg[data-small] .nose { stroke-width: 6; }
+svg[data-small] .nose { stroke: var(--cs-cream); stroke-width: 4; stroke-linejoin: round; }
 svg[data-small] .tongue { stroke-width: 5; }
 .tongue { fill: none; stroke: var(--cs-tongue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 `;
@@ -101,37 +103,30 @@ svg[data-small] .tongue { stroke-width: 5; }
  * 2. PARTS
  * ============================================================ */
 const PARTS = {
-  /** Cabeça de frente. Pivô do pescoço em (236, 200). */
+  /** Cabeça de frente (traçada da master). Pivô do pescoço em (236, 200). */
   headFront: {
     pivot: [236, 200],
-    earLeftPivot: [204, 118],
-    earRightPivot: [268, 118],
-    blinkY: 150,
+    earLeftPivot: [199, 126.1],
+    earRightPivot: [275.4, 126.1],
+    blinkY: 165.1,
     svg: `
       <g data-part="ear-left">
-        <path class="fur ln" d="M186 138 L178 68 Q182 61 189 66 L230 108 Z"/>
-        <path class="dark" d="M191 113 L192 86 Q194 84 196 86 L210 109 Q200 108 191 113 Z"/>
+        <path class="fur ln" d="M 181.1 145.2 C 176.9 127.3 175.8 102.3 179.7 88.2 Q 181.1 85.3 184.7 86.3 C 199 92.1 214.5 106.4 224.7 117.8 L 200.2 138 Z"/>
+        <path class="dark-ear" d="M 190.9 101.7 C 197.2 106.1 205 114.8 210.4 121.1 L 198.4 119.6 L 198.4 128.5 L 190.1 135.9 C 188.3 123.7 188.9 110.6 190.9 101.7 Z"/>
       </g>
       <g data-part="ear-right">
-        <path class="fur ln" d="M286 138 L294 68 Q290 61 283 66 L242 108 Z"/>
-        <path class="dark" d="M281 113 L280 86 Q278 84 276 86 L262 109 Q272 108 281 113 Z"/>
+        <path class="fur ln" d="M 293 145.8 C 297.4 128.5 296.8 101.1 293.9 88.7 Q 292.7 85.8 289.4 86.5 C 276 92.1 263.4 104.6 249.7 118 L 274.2 138 Z"/>
+        <path class="dark-ear" d="M 283.7 101.7 C 277.2 106.1 270 114.8 265.2 121.9 L 276 120.1 L 275.4 129.5 L 283.7 136.9 C 285.2 123.7 285.2 110.6 283.7 101.7 Z"/>
       </g>
-      <path class="fur ln" data-part="skull" d="
-        M178 136
-        C184 114 204 104 224 103 L231 93 L236 103 L243 96 L247 103
-        C268 104 288 114 294 136
-        L302 143 L294 151 L304 160 L294 167 L300 177 L286 181
-        C273 199 255 207 236 207
-        C217 207 199 199 185 181
-        L172 177 L178 167 L168 160 L178 151 L170 143 Z"/>
+      <path class="fur ln" data-part="skull" d="M 180.5 144.6 C 185.9 138 191.9 132.1 199 128.5 L 198.5 121.1 L 207.6 124 C 212.7 121.3 218.1 119.6 224.3 118.2 L 233.4 108.5 L 236 118 L 248.4 108.5 L 248.9 118.5 C 255.1 119.6 261.1 121.3 265.8 124 L 275.8 121.9 L 275.4 129.5 C 281.9 133.9 287.9 139.8 292.7 146.4 L 301 149.4 L 296.2 156.2 L 305.8 165.7 L 296.2 172 L 301.6 177.2 L 295.6 179.8 L 288.5 183.4 C 276.6 195.3 256.3 208.2 229.4 208.2 C 210.4 208.2 195.4 201.9 184.7 194.7 L 176.3 183.6 L 179 179.8 L 170.4 176.2 L 176.6 170.3 L 167.4 164.9 L 176.9 156.5 L 172.2 150.2 Z"/>
       <g data-part="face">
         <g data-part="eye-left">
-          <circle class="face" cx="210" cy="150" r="12.5" stroke-width="6"/>
+          <circle class="face" cx="209.5" cy="165.1" r="12" stroke-width="5"/>
         </g>
-        <path class="face nose" data-part="nose" stroke-width="4" d="M229 162 L243 175 M243 162 L229 175"/>
+        <path class="cream nose" data-part="nose" d="M 233.9 176.2 L 246.5 176.2 Q 248.9 176.5 247.6 178.1 L 244.1 181.6 L 248.2 185.3 Q 249.4 187.8 247 187.9 L 240.1 184.8 L 233.4 187.9 Q 231 187.8 231.9 185.5 L 236.1 181.6 L 232.7 178.1 Q 231.5 176.5 233.9 176.2 Z"/>
         <g data-part="eye-right">
-          <path class="face" stroke-width="5.5" d="M252 152 Q266 149 282 150"/>
-          <path class="pink" data-part="scar" d="M255 121 Q276 148 281 186 Q264 152 255 121 Z"/>
+          <path class="face" stroke-width="4" d="M 254.5 165.5 Q 270 163.8 285.9 163.3"/>
+          <path class="pink" data-part="scar" d="M 265.2 139.5 C 270 144 276 171.4 276.1 187 C 273.6 186.4 266.4 157.1 265 141 Q 264.6 139.2 265.2 139.5 Z"/>
         </g>
       </g>`,
   },
@@ -140,19 +135,12 @@ const PARTS = {
   headBack: {
     svg: `
       <g data-part="ear-left">
-        <path class="fur ln" d="M186 138 L178 68 Q182 61 189 66 L230 108 Z"/>
+        <path class="fur ln" d="M 181.1 145.2 C 176.9 127.3 175.8 102.3 179.7 88.2 Q 181.1 85.3 184.7 86.3 C 199 92.1 214.5 106.4 224.7 117.8 L 200.2 138 Z"/>
       </g>
       <g data-part="ear-right">
-        <path class="fur ln" d="M286 138 L294 68 Q290 61 283 66 L242 108 Z"/>
+        <path class="fur ln" d="M 293 145.8 C 297.4 128.5 296.8 101.1 293.9 88.7 Q 292.7 85.8 289.4 86.5 C 276 92.1 263.4 104.6 249.7 118 L 274.2 138 Z"/>
       </g>
-      <path class="fur ln" data-part="skull" d="
-        M178 136
-        C184 114 204 104 224 103 L231 93 L236 103 L243 96 L247 103
-        C268 104 288 114 294 136
-        L302 143 L294 151 L304 160 L294 167 L300 177 L286 181
-        C273 199 255 207 236 207
-        C217 207 199 199 185 181
-        L172 177 L178 167 L168 160 L178 151 L170 143 Z"/>
+      <path class="fur ln" data-part="skull" d="M 180.5 144.6 C 185.9 138 191.9 132.1 199 128.5 L 198.5 121.1 L 207.6 124 C 212.7 121.3 218.1 119.6 224.3 118.2 L 233.4 108.5 L 236 118 L 248.4 108.5 L 248.9 118.5 C 255.1 119.6 261.1 121.3 265.8 124 L 275.8 121.9 L 275.4 129.5 C 281.9 133.9 287.9 139.8 292.7 146.4 L 301 149.4 L 296.2 156.2 L 305.8 165.7 L 296.2 172 L 301.6 177.2 L 295.6 179.8 L 288.5 183.4 C 276.6 195.3 256.3 208.2 229.4 208.2 C 210.4 208.2 195.4 201.9 184.7 194.7 L 176.3 183.6 L 179 179.8 L 170.4 176.2 L 176.6 170.3 L 167.4 164.9 L 176.9 156.5 L 172.2 150.2 Z"/>
       <g data-part="face"></g>`,
   },
 

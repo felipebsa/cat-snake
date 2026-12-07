@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bancada do mascote</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #fff; font-family: system-ui, sans-serif; color: #333;
+         display: grid; grid-template-rows: auto 1fr auto; }
+  /* Painel de controle no topo; o resto da tela é palco branco */
+  header { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #eee; font-size: 13px; }
+  header .grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button { border: 1px solid #ccc; background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  button[aria-pressed="true"] { background: #4b4f2a; color: #fff; border-color: #4b4f2a; }
+  main { display: grid; place-items: center; padding: 24px; position: relative; }
+  #palco { position: relative; display: grid; place-items: center; }
+  cat-snake { display: block; width: 420px; }
+  /* Caixa só aparece na pose peek: a borda de cima dela é o "chão" dessa pose */
+  #caixa { display: none; width: 100%; height: 90px; background: #b07a45; border-radius: 4px 4px 10px 10px; }
+  .peek #caixa { display: block; }
+  footer { padding: 10px 16px; border-top: 1px solid #eee; font: 12px ui-monospace, monospace; color: #777; display: flex; gap: 18px; flex-wrap: wrap; }
+  #salto.ruim { color: #c0392b; font-weight: 700; }
+</style>
+<script type="module" src="./cat-snake.js"></script>
+</head>
+<body>
+<header>
+  <div class="grupo" id="poses"></div>
+  <div class="grupo">
+    <button id="facing">espelhar</button>
+    <button id="tema" aria-pressed="false">tema escuro</button>
+    <button id="static" aria-pressed="false">sem animação</button>
+    <button id="susto">susto</button>
+    <button id="auto" aria-pressed="false">trocar pose sozinho (4s)</button>
+  </div>
+  <label>largura <input id="largura" type="range" min="60" max="700" value="420"> <span id="lv">420</span>px</label>
+</header>
+
+<main>
+  <div id="palco"><cat-snake id="gato" pose="lie-top"></cat-snake><div id="caixa"></div></div>
+</main>
+
+<footer>
+  <span>pose: <b id="pose-atual"></b></span>
+  <span>maior salto da cobra (últimos 5s): <b id="salto">0</b> px/quadro</span>
+  <span>atalhos: 1 a 6 trocam a pose</span>
+</footer>
+
+<script type="module">
+  const POSES = ['lie', 'lie-top', 'sit-front', 'sit-back-down', 'sit-back-up', 'peek'];
+  const gato = document.getElementById('gato');
+  const palco = document.getElementById('palco');
+  const $ = (id) => document.getElementById(id);
+
+  // ---- botões de pose ----
+  const caixaDePoses = $('poses');
+  POSES.forEach((nome, i) => {
+    const b = document.createElement('button');
+    b.textContent = `${i + 1} ${nome}`; b.dataset.pose = nome;
+    b.onclick = () => mudar(nome);
+    caixaDePoses.append(b);
+  });
+  function mudar(nome) {
+    gato.setPose(nome);
+    palco.classList.toggle('peek', nome === 'peek');
+    $('pose-atual').textContent = nome;
+    caixaDePoses.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pose === nome)));
+  }
+  addEventListener('keydown', (e) => { const n = Number(e.key); if (n >= 1 && n <= POSES.length) mudar(POSES[n - 1]); });
+
+  // ---- outros controles ----
+  $('facing').onclick = () => gato.setAttribute('facing', gato.getAttribute('facing') === 'left' ? 'right' : 'left');
+  $('tema').onclick = (e) => {
+    const escuro = gato.getAttribute('theme') !== 'dark';
+    gato.setAttribute('theme', escuro ? 'dark' : 'light');
+    document.body.style.background = escuro ? '#232a14' : '#fff';   // fundo escuro só quando o tema escuro está ligado
+    e.currentTarget.setAttribute('aria-pressed', String(escuro));
+  };
+  $('static').onclick = (e) => { const on = gato.toggleAttribute('static'); e.currentTarget.setAttribute('aria-pressed', String(on)); };
+  $('susto').onclick = () => gato.startle();
+  $('largura').oninput = (e) => { gato.style.width = e.target.value + 'px'; $('lv').textContent = e.target.value; };
+  let timer = null;
+  $('auto').onclick = (e) => {
+    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+    clearInterval(timer);
+    if (on) timer = setInterval(() => mudar(POSES[(POSES.indexOf(gato.getAttribute('pose')) + 1) % POSES.length]), 4000);
+  };
+
+  // ---- medidor de teleporte: mede quanto a cabeça da cobra anda de um quadro pro outro ----
+  // Movimento normal fica abaixo de ~25px/quadro numa largura de 420px. Acima disso é salto.
+  await customElements.whenDefined('cat-snake');
+  let anterior = null, janela = [];
+  function medir(agora) {
+    const cabeca = gato.shadowRoot?.querySelector('[data-part="snake-head"]');
+    if (cabeca) {
+      const r = cabeca.getBoundingClientRect();
+      const p = [r.x + r.width / 2, r.y + r.height / 2];
+      if (anterior) janela.push([agora, Math.hypot(p[0] - anterior[0], p[1] - anterior[1])]);
+      anterior = p;
+    }
+    janela = janela.filter(([t]) => agora - t < 5000);
+    const max = Math.round(Math.max(0, ...janela.map(([, d]) => d)));
+    $('salto').textContent = max;
+    $('salto').classList.toggle('ruim', max > 25);
+    requestAnimationFrame(medir);
+  }
+  requestAnimationFrame(medir);
+  mudar('lie-top');
+</script>
+</body>
+</html>

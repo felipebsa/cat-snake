@@ -502,10 +502,12 @@ class SnakeRig {
 
     // "casa": a forma válida mais parecida com o repouso (ponto de partida e de descanso)
     if (!this.valid(this.home)) {
-      const R = cfg.ranges; let best = null, bestN = Infinity;
+      // sorteio com semente fixa: a casa sai sempre igual, toda vez que a página carrega
+      const R = cfg.ranges; let best = null, bestN = Infinity, seed = 7;
+      const sorteia = (a, b) => a + ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296) * (b - a);
       for (let i = 0; i < 600; i++) {
         const g = { side: 0 };
-        for (const m of MODES) if (m !== 'side') g[m] = rand(R[m][0], R[m][1]) * (0.2 + 0.8 * i / 600);
+        for (const m of MODES) if (m !== 'side') g[m] = sorteia(R[m][0], R[m][1]) * (0.2 + 0.8 * i / 600);
         const norm = MODES.reduce((a, m) => a + (g[m] || 0) ** 2, 0);
         if (norm < bestN && this.valid(g)) { best = g; bestN = norm; }
       }
@@ -543,9 +545,23 @@ class SnakeRig {
     return wn + (wb - wn) * Math.pow(1 - s, 1.25);
   }
 
+  /* a cabeça inteira (não só a nuca) fica fora do gato? O desenho vai ~50 à frente da nuca;
+     um círculo no meio dele cobre o focinho. */
+  headClear(pts, angles) {
+    const tip = pts[this.n], a = angles[this.n - 1];
+    const x = tip[0] + Math.cos(a) * 22, y = tip[1] + Math.sin(a) * 22, r = 20;
+    for (const z of this.cfg.avoid || []) {
+      if (z.circle && Math.hypot(x - z.circle[0], y - z.circle[1]) < z.circle[2] + r) return false;
+      if (z.rect && x > z.rect[0] - r && x < z.rect[2] + r && y > z.rect[1] - r && y < z.rect[3] + r) return false;
+    }
+    return true;
+  }
+
   /* a forma não encosta no gato e fica dentro da área? */
   valid(amp) {
-    const pts = this.solve(amp, 0, 0, this._tmpPts ??= this.pts.map((p) => [...p]), this._tmpAng ??= new Float32Array(this.n));
+    const ang = this._tmpAng ??= new Float32Array(this.n);
+    const pts = this.solve(amp, 0, 0, this._tmpPts ??= this.pts.map((p) => [...p]), ang);
+    if (!this.headClear(pts, ang)) return false;
     const { bounds: [x0, y0, x1, y1], avoid = [], checkFrom = 3, avoidFrom = 0 } = this.cfg;
     for (let i = checkFrom; i < pts.length; i++) {
       const [x, y] = pts[i];
@@ -583,7 +599,7 @@ class SnakeRig {
   lookLimit(live, t, wave, want) {
     const pts = this._tmpPts ??= this.pts.map((p) => [...p]);
     const ang = this._tmpAng ??= new Float32Array(this.n);
-    const ok = (l) => this.tipOk(this.solve(live, t, wave, pts, ang, l));
+    const ok = (l) => { this.solve(live, t, wave, pts, ang, l); return this.tipOk(pts) && this.headClear(pts, ang); };
     if (!want || ok(want)) return want;
     if (!ok(0)) return 0;
     let lo = 0, hi = 1;
@@ -601,14 +617,34 @@ class SnakeRig {
     for (let tries = 0; tries < 40; tries++) {
       const g = { side };
       for (const m of MODES) if (m !== 'side') g[m] = rand(R[m][0], R[m][1]);
-      if (this.valid(g)) { this.goal = g; return; }
+      if (this.pathOk(this.amp, g)) { this.goal = g; return; }
     }
   }
 
-  rear() { // susto: empina
+  /* o caminho da forma atual até a nova também não passa pelo gato? (confere alguns passos no meio) */
+  pathOk(from, to, steps = 5) {
+    for (let i = 1; i <= steps; i++) {
+      const g = {};
+      for (const m of MODES) g[m] = lerp(from[m] || 0, to[m] || 0, i / steps);
+      if (!this.valid(g)) return false;
+    }
+    return true;
+  }
+
+  rear() { // susto: empina, mas só até onde não encosta no gato
     const R = this.cfg.ranges;
-    this.goal = { lean: R.lean[1], curl: R.curl[0] * 0.7, s: 0, neck: R.neck[1] * 0.6, side: this.goal.side > 0.5 ? 1 : 0 };
-    if (this.goal.side) this.goal = { lean: 0, curl: 0, s: 0, neck: 0.5, side: 1 };
+    let g = { lean: R.lean[1], curl: R.curl[0] * 0.7, s: 0, neck: R.neck[1] * 0.6, side: this.goal.side > 0.5 ? 1 : 0 };
+    if (g.side) g = { lean: 0, curl: 0, s: 0, neck: 0.5, side: 1 };
+    // anda da forma atual na direção do susto e para no último ponto livre
+    const from = { ...this.amp };
+    let best = null;
+    for (let i = 1; i <= 10; i++) {
+      const p = {};
+      for (const m of MODES) p[m] = lerp(from[m] || 0, g[m] || 0, i / 10);
+      if (!this.valid(p)) break;
+      best = p;
+    }
+    if (best) this.goal = best;
   }
 
   update(t, dt, opts) {

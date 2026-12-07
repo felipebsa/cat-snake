@@ -48,25 +48,25 @@ const STYLE = `
   width: 320px;
   line-height: 0;
   -webkit-tap-highlight-color: transparent;
-  --cs-fur:       #D45520;  /* laranja do gato                 */
-  --cs-fur-top:   #E0662C;  /* degradê do pelo (em cima)       */
-  --cs-fur-bottom:#C94B1B;  /* degradê do pelo (embaixo)       */
-  --cs-cream:     #FDEFD6;  /* marcas, patas, olho             */
-  --cs-line:      #36140A;  /* contorno                        */
-  --cs-pink:      #EF8499;  /* cicatriz                        */
-  --cs-snake:     #534E1E;  /* cobra                           */
-  --cs-stripe:    #94883D;  /* listras da cobra                */
-  --cs-snake-top: #625C25;  /* degradê da cobra                */
+  --cs-fur:       #EC5D22;  /* laranja do gato                 */
+  --cs-fur-top:   #F06427;  /* degradê do pelo (em cima)       */
+  --cs-fur-bottom:#E5561D;  /* degradê do pelo (embaixo)       */
+  --cs-cream:     #FCF3E6;  /* marcas, patas, olho             */
+  --cs-line:      #210503;  /* contorno                        */
+  --cs-pink:      #FCABBA;  /* cicatriz                        */
+  --cs-snake:     #6A622A;  /* cobra                           */
+  --cs-stripe:    #ACA354;  /* listras da cobra                */
+  --cs-snake-top: #6F682E;  /* degradê da cobra                */
   --cs-tongue:    #C9485C;  /* língua                          */
-  --cs-ear:       #36140A;  /* triângulo dentro da orelha      */
+  --cs-ear:       #7C260F;  /* triângulo dentro da orelha      */
   --cs-rim:       #F2EEE3;  /* contorno externo (só theme=dark) */
   --cs-rim-opacity: 0.35;
 }
 /* ---- tema escuro: cobra mais clara + contorno externo fino e claro ---- */
 :host([theme="dark"]) {
-  --cs-snake:     #6E6A2C;
-  --cs-snake-top: #7C7835;
-  --cs-stripe:    #B3A85A;
+  --cs-snake:     #807838;
+  --cs-snake-top: #878040;
+  --cs-stripe:    #C2BA6A;
 }
 :host([theme="dark"]) [data-part="root"] { filter: url(#__ID__-rim); }
 svg { width: 100%; height: auto; display: block; overflow: visible; }

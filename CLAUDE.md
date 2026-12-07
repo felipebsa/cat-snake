@@ -10,7 +10,7 @@ Referência visual: `design/master.png`. O desenho do gato não muda sem o Felip
 - Um problema por vez, um commit por problema.
 
 ## Identidade (não mudar sem motivo)
-- Pelo `#D45520` (degradê leve `#E0662C` → `#C94B1B`), creme `#FDEFD6`, contorno `#36140A`, cicatriz rosa `#EF8499`, cobra `#534E1E`, listras `#94883D`.
+- Pelo `#EC5D22` (degradê leve `#F06427` → `#E5561D`), creme `#FCF3E6`, contorno `#210503`, cicatriz rosa `#FCABBA`, cobra `#6A622A`, listras `#ACA354`.
 - Rosto: olho esquerdo = anel creme; olho direito FECHADO (linha creme) com cicatriz rosa diagonal; nariz = triângulo creme de ponta pra baixo com duas perninhas saindo (forma cheia, não um "x"); orelha com triângulo escuro dentro. O gato NÃO tem boca.
 - Sem manchas de sombra; só degradê leve de cima pra baixo; contorno marrom em tudo.
 

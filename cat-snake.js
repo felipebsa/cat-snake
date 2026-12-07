@@ -80,8 +80,8 @@ svg { width: 100%; height: auto; display: block; overflow: visible; }
 .pink  { fill: var(--cs-pink); }
 .dark  { fill: var(--cs-line); }
 .dark-ear { fill: var(--cs-ear); }
-.ln    { stroke: var(--cs-line); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-.ln-o  { fill: none; stroke: var(--cs-line); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.ln    { stroke: var(--cs-line); stroke-width: 4.4; stroke-linejoin: round; stroke-linecap: round; }
+.ln-o  { fill: none; stroke: var(--cs-line); stroke-width: 4.4; stroke-linejoin: round; stroke-linecap: round; }
 .ln-thin { fill: none; stroke: var(--cs-line); stroke-width: 2.6; stroke-linecap: round; }
 .face  { fill: none; stroke: var(--cs-cream); stroke-linecap: round; stroke-linejoin: round; }
 .snk   { fill: url(#__ID__-snk); }
@@ -341,14 +341,27 @@ POSES['sit-back-up'] = {
  * enrolada em cima/atrás do gato. Use em cima de texto/letras. */
 POSES['lie-top'] = {
   ...POSES.lie,
-  viewBox: '0 -34 404 194',
-  front: `
-    <g data-part="paw-front-rest">
-      <path class="ln-o" d="M204 150 C198 134 204 118 220 112"/>
-      <path class="cream" d="M222 152 C219 139 229 131 244 131 C259 131 268 140 265 152 Z"/>
-      <path class="ln-o" d="M222 152 C219 139 229 131 244 131 C259 131 268 140 265 152"/>
-      <path class="ln-thin" d="M248 152 L249 145 M256 152 L257 146"/>
-    </g>`,
+  viewBox: '-4 -30 416 198',
+  head: { x: 331.6, y: 152.6, scale: 1, rot: 0 },
+  under: `
+      <g data-part="paw-forward">
+        <path class="cream ln" d="M 362.6 156.3 C 373.3 152.7 379.3 137.5 390.3 137.5 C 399.8 138.2 405.8 146.2 404.8 152.1 Q 403.8 157 397.2 157.3 L 369.8 157.5 Z"/>
+        <path class="ln-thin" d="M 384.1 146.5 Q 386.5 149.7 385.5 156.3 M 393.9 146 Q 397 149.4 396.2 155.8"/>
+      </g>`,
+  body: `
+      <path class="furu ln" data-part="torso" d="M 88.1 101.3 C 112.7 85.6 145.5 76.4 181.3 76.4 C 217.1 76.4 243.9 84.1 264.8 94.9 Q 269.2 96.4 273.7 94.9 L 276.7 152 L 199.2 153 L 94.8 153.6 L 68.7 149.4 L 72.4 143.8 L 59.7 143 L 66.4 131.8 L 56 125.6 L 70.2 118.4 L 64.2 113.9 L 76.9 109.8 L 71.8 99 Q 78.4 104.3 88.1 101.3 Z"/>
+      <path class="cream" data-part="chest" d="M 258.1 96.1 L 262.5 102.3 L 251.4 114.7 L 257.3 118.4 L 249.1 127.4 L 267 133.3 L 278.2 136.3 L 275.2 95.5 Z"/>
+      <path class="ln-o" data-part="thigh" d="M 82.1 150.9 C 77.6 123.6 103.7 99.3 132.1 99.3 C 156.7 99.3 172.6 115.4 172.6 131.5"/>
+      <path class="ln-o" d="M 206.9 149.7 C 201.8 137.1 208.9 121.1 230.2 113.8"/>
+      <g data-part="paw-back">
+        <path class="cream ln" d="M 139.5 152.7 C 138 141.5 149.9 130.7 164.1 130.7 C 178.6 130.7 189 142.3 188 152.1 Q 187.2 155 184 155 L 143.2 155 Q 140 155 139.5 152.7 Z"/>
+        <path class="ln-thin" d="M 165.8 142 Q 169 146 167.5 153.6 M 177.2 141.7 Q 181 146 179.5 153.6"/>
+      </g>
+      <g data-part="paw-front-rest">
+        <path class="cream ln" d="M 228.7 152.7 C 227.5 141.5 239.1 131.8 252.1 131.8 C 265.5 131.8 276 141.5 275.7 152 Q 275.2 155.4 271.9 155.4 L 232.3 155.4 Q 229 155.1 228.7 152.7 Z"/>
+        <path class="ln-thin" d="M 254.3 142.6 Q 258.2 146.8 256.7 154.2 M 265.5 142.6 Q 269.2 146.8 268.1 154.2"/>
+      </g>`,
+  front: '',
   snake: {
     base: [82, 128],
     baseAngle: 3.3,

@@ -565,9 +565,9 @@ class SnakeRig {
     return true;
   }
 
-  /* a ponta (cabeça) atual está livre? */
-  tipOk() {
-    const [x, y] = this.pts[this.n];
+  /* a ponta (cabeça) está livre? */
+  tipOk(pts = this.pts) {
+    const [x, y] = pts[this.n];
     const { bounds: [x0, y0, x1, y1], avoid = [] } = this.cfg;
     const r = 22;
     if (x < x0 + r || x > x1 - r || y < y0 + r || y > y1 - r) return false;
@@ -576,6 +576,19 @@ class SnakeRig {
       if (z.rect && x > z.rect[0] - r && x < z.rect[2] + r && y > z.rect[1] - r && y < z.rect[3] + r) return false;
     }
     return true;
+  }
+
+  /* quanto o pescoço pode virar na direção pedida sem a cabeça sair da área ou encostar no gato.
+     O limite é calculado antes de mexer: a cabeça encosta nele e fica parada, sem bater e voltar. */
+  lookLimit(live, t, wave, want) {
+    const pts = this._tmpPts ??= this.pts.map((p) => [...p]);
+    const ang = this._tmpAng ??= new Float32Array(this.n);
+    const ok = (l) => this.tipOk(this.solve(live, t, wave, pts, ang, l));
+    if (!want || ok(want)) return want;
+    if (!ok(0)) return 0;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (ok(want * m)) lo = m; else hi = m; }
+    return want * lo;
   }
 
   /* escolhe uma pose nova aleatória e válida pro corpo */
@@ -626,14 +639,10 @@ class SnakeRig {
       const cur = Math.atan2(tip0[1] - from[1], tip0[0] - from[0]);
       want = clamp(wrap(ang - cur), -0.9, 0.9);
     }
-    this.lookS.target = want;
+    // olha até onde dá: o alvo da mola já vem limitado, então o pescoço desacelera e para no limite
+    this.lookS.target = this.lookLimit(live, t, wave, want);
     this.look = this.lookS.step(dt);
     this.solve(live, t, wave, this.pts, this.angles, this.look);
-    // se olhar pro mouse fizer a cabeça sair da área ou encostar no gato, olha menos
-    for (let tries = 0; tries < 4 && this.look && !this.tipOk(); tries++) {
-      this.look *= 0.6; this.lookS.v = this.look; this.lookS.vel *= 0.5;
-      this.solve(live, t, wave, this.pts, this.angles, this.look);
-    }
     const tip = this.pts[n];
 
     this.draw();

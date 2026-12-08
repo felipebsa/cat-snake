@@ -486,6 +486,8 @@ class SnakeRig {
     this.lookS = new Spring(0, 26, 8.5);   // pescoço segue o mouse com leve inércia
     this.flipS = new Spring(1, 150, 22);
     this.pressS = new Spring(0, 600, 38);  // apertar a cobra: cabeça encolhe
+    this.idleS = new Spring(1, 8, 5.7);    // deriva entra/sai em ~1 s quando fica parada/se mexe
+    this.safeS = new Spring(1, 90, 19);    // quanto de deriva e onda cabe sem encostar (rápido, sem tranco)
     this.pressed = false;
     this.tongueT = -1;
     this.angles = new Float32Array(n);
@@ -558,9 +560,9 @@ class SnakeRig {
   }
 
   /* a forma não encosta no gato e fica dentro da área? */
-  valid(amp) {
+  valid(amp, t = 0, wave = 0) {
     const ang = this._tmpAng ??= new Float32Array(this.n);
-    const pts = this.solve(amp, 0, 0, this._tmpPts ??= this.pts.map((p) => [...p]), ang);
+    const pts = this.solve(amp, t, wave, this._tmpPts ??= this.pts.map((p) => [...p]), ang);
     if (!this.headClear(pts, ang)) return false;
     const { bounds: [x0, y0, x1, y1], avoid = [], checkFrom = 3, avoidFrom = 0 } = this.cfg;
     for (let i = checkFrom; i < pts.length; i++) {
@@ -656,15 +658,26 @@ class SnakeRig {
       this.amp[m] = (this.amp[m] || 0) + this.vel[m] * dt;
       speed += Math.abs(this.vel[m]);
     }
-    const wave = ((opts.idle ? 1 : 0) + Math.min(1.5, speed * 1.2)) * (this.calm ? 0.5 : 1);
     const n = this.n;
 
-    // forma do frame = alvo com mola + deriva lenta
-    const live = { ...this.amp };
-    if (opts.idle) for (const d of this.drift) {
-      live[d.m] = (live[d.m] || 0) + this.driftAmp[d.m] * (0.65 * Math.sin(t * d.f1 * TAU + d.p1) + 0.35 * Math.sin(t * d.f2 * TAU + d.p2)) * (this.calm ? 0.5 : 1);
-    }
-    if (!this.valid(live)) Object.assign(live, this.amp);   // deriva nunca leva pra dentro do gato
+    // forma do frame = alvo com mola + deriva lenta (só parada) + onda.
+    // Deriva entra e sai devagar quando a cobra fica parada ou volta a se mexer.
+    this.idleS.target = opts.idle ? 1 : 0;
+    const idleK = this.idleS.step(dt);
+    const forma = (s) => {
+      const l = { ...this.amp };
+      if (s * idleK) for (const d of this.drift) {
+        l[d.m] = (l[d.m] || 0) + s * idleK * this.driftAmp[d.m] * (0.65 * Math.sin(t * d.f1 * TAU + d.p1) + 0.35 * Math.sin(t * d.f2 * TAU + d.p2)) * (this.calm ? 0.5 : 1);
+      }
+      return l;
+    };
+    // perto do gato ou da borda, deriva e onda diminuem aos poucos (nunca desligam de uma vez)
+    const wave0 = (idleK + Math.min(1.5, speed * 1.2)) * (this.calm ? 0.5 : 1);
+    let alvo = 1;
+    while (alvo > 0 && !this.valid(forma(alvo), t, wave0 * alvo)) alvo = Math.max(0, alvo - 0.25);
+    this.safeS.target = alvo;
+    const safe = clamp(this.safeS.step(dt), 0, 1);
+    const live = forma(safe), wave = wave0 * safe;
 
     // pescoço vira pro mouse: mede a direção sem o giro e dobra os últimos segmentos
     this.solve(live, t, wave);

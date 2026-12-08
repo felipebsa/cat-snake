@@ -138,7 +138,13 @@ if (modo === 'pose') {
     for (let i = 0; i <= 40; i++) await mover(500 + (i % 2) * 4, 300);
     await espera(1500);
     const q = await js('__q.filter((x) => x.pose === "' + pose + '")');
-    let quiques = 0, dentro = 0, tranco = 0, ponta = 0;
+    let quiques = 0, dentro = 0, tranco = 0, ponta = 0, solavancos = 0;
+    const meio = (i) => { const m = Math.floor(q[i].pts.length / 2); return Math.hypot(q[i].pts[m][0] - q[i - 1].pts[m][0], q[i].pts[m][1] - q[i - 1].pts[m][1]); };
+    for (let i = 2; i < q.length - 1; i++) {
+      // solavanco: o meio do corpo anda num quadro bem mais que no anterior e no seguinte
+      const d = meio(i);
+      if (d > 2 && d > 2.5 * Math.max(meio(i - 1), meio(i + 1), 0.3)) solavancos++;
+    }
     for (let i = 1; i < q.length; i++) {
       const a = q[i - 1], b = q[i];
       if (Math.abs(b.look - a.look) > 0.08) quiques++;
@@ -148,7 +154,7 @@ if (modo === 'pose') {
       const t = b.pts.length - 1;
       ponta = Math.max(ponta, Math.hypot(b.pts[t][0] - a.pts[t][0], b.pts[t][1] - a.pts[t][1]));
     }
-    resultado[pose] = { quadros: q.length, quiques, cabecaNoGato: dentro, maiorTrancoMeio: +tranco.toFixed(1), maiorSaltoPonta: +ponta.toFixed(1) };
+    resultado[pose] = { quadros: q.length, quiques, cabecaNoGato: dentro, solavancos,maiorTrancoMeio: +tranco.toFixed(1), maiorSaltoPonta: +ponta.toFixed(1) };
   }
   console.table(resultado);
   if (entrada) writeFileSync(entrada, JSON.stringify(resultado, null, 2));

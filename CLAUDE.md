@@ -32,4 +32,5 @@ Referência visual: `design/master.png`. O desenho do gato não muda sem o Felip
 `lie`, `lie-top`, `sit-front`, `sit-back-down`, `sit-back-up`, `peek` (a pose `walk` foi removida de propósito).
 
 ## Pendências conhecidas
+- [ ] Poses inacabadas, ainda com várias coisas para mexer: `sit-front` (3), `sit-back-down` (4) e `sit-back-up` (5). Não considerar prontas.
 - [ ] Troca de pose é instantânea (teleporta); falta transição suave.

@@ -8,6 +8,14 @@ Referência visual: `design/master.png`. O desenho do gato não muda sem o Felip
 - Mudança só visual: começar em `PARTS`/`POSES`. Evitar mexer em `SnakeRig`/`CatRig`.
 - Depois de cada mudança: abrir `index.html` em navegador headless, screenshot da pose afetada, mostrar antes e depois.
 - Um problema por vez, um commit por problema.
+- Mexeu no movimento da cobra: rodar `node ferramentas/foto.mjs medir` antes e depois. Esperado: 0 quiques, 0 cabeça no gato, solavancos ~0-1 por pose.
+- Defeitos que o Felipe grava (tecla G na bancada) ficam em `gravacoes/` (fora do git); `foto.mjs rever` monta 12 quadros de uma gravação.
+
+## Regras da cobra (já corrigidas, não voltar atrás)
+- O pescoço olha pro mouse só até o limite calculado antes (`lookLimit`); nunca "olhar e depois desfazer".
+- Toda forma nova (sorteio, susto) e o caminho até ela passam por `valid`, que confere a cabeça inteira (`headClear`), não só a ponta.
+- Balanço e onda perto do gato diminuem por mola (`safeS`), nunca desligam de uma vez.
+- A forma de descanso ("casa") usa sorteio com semente fixa: sai sempre igual.
 
 ## Identidade (não mudar sem motivo)
 - Pelo `#EC5D22` (degradê leve `#F06427` → `#E5561D`), creme `#FCF3E6`, contorno `#210503`, cicatriz rosa `#FCABBA`, cobra `#6A622A`, listras `#ACA354`.
@@ -25,4 +33,3 @@ Referência visual: `design/master.png`. O desenho do gato não muda sem o Felip
 
 ## Pendências conhecidas
 - [ ] Troca de pose é instantânea (teleporta); falta transição suave.
-- [ ] Possíveis saltos da cobra em `sit-back-up` (medidor da bancada marca acima de 25 px/quadro).

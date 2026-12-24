@@ -1,23 +1,26 @@
-# Catolho.py [SITE](https://felipebsa.github.io/cat-snake/)
+# Catolho.py
 
+[Português](README.pt-BR.md)
 
-Mascote 2D de um gato laranja com uma cobra no lugar do rabo, feito como Web Component em JavaScript puro. Sem dependências: um arquivo só (`cat-snake.js`) com o desenho em SVG e a animação. Ele aparece no meu [portfólio técnico](https://felipebsa.com.br/tecnico/).
+2D mascot of an orange cat with a snake for a tail, built as a Web Component in plain JavaScript. No dependencies: a single file (`cat-snake.js`) with the SVG drawing and the animation. It appears on my [technical portfolio](https://felipebsa.com.br/tecnico/).
 
-![Mascote deitado, com a cobra levantada](design/master.png)
+See it live: [felipebsa.github.io/cat-snake](https://felipebsa.github.io/cat-snake/).
 
-## Rodar a bancada de testes
+![Mascot lying down, with the snake raised](design/master.png)
 
-A página `index.html` mostra o mascote no centro de um fundo branco e deixa trocar de pose, espelhar, mudar o tamanho e o tema.
+## Run the test bench
 
-Abra por um servidor local (o `cat-snake.js` é módulo e não carrega abrindo o arquivo direto):
+The `index.html` page shows the mascot in the middle of a white background and lets you change the pose, mirror it, and change the size and theme.
+
+Open it through a local server (`cat-snake.js` is a module and doesn't load if you open the file directly):
 
 ```bash
 python -m http.server
 ```
 
-Depois acesse `http://localhost:8000`. No VS Code também dá pra usar a extensão Live Server.
+Then go to `http://localhost:8000`. In VS Code you can also use the Live Server extension.
 
-## Usar em outro site
+## Use it on another site
 
 ```html
 <script type="module" src="./cat-snake.js"></script>
@@ -26,48 +29,48 @@ Depois acesse `http://localhost:8000`. No VS Code também dá pra usar a extens�
 
 ## Poses
 
-| Pose | Como fica |
+| Pose | How it looks |
 |---|---|
-| `lie` | Deitado, com a cobra pendurada |
-| `lie-top` | Deitado sem passar da borda, bom pra ficar em cima de texto ou card |
-| `sit-front` | Sentado de frente |
-| `sit-back-down` | Sentado de costas, cobra no chão |
-| `sit-back-up` | Sentado de costas, cobra subindo |
-| `peek` | Espiando por cima da borda de uma caixa |
+| `lie` | Lying down, with the snake hanging |
+| `lie-top` | Lying down without going past the edge, good for sitting on top of text or a card |
+| `sit-front` | Sitting, facing forward |
+| `sit-back-down` | Sitting, seen from behind, snake on the floor |
+| `sit-back-up` | Sitting, seen from behind, snake going up |
+| `peek` | Peeking over the edge of a box |
 
-## Atributos
+## Attributes
 
-- `pose`: uma das poses acima.
-- `facing="left"`: espelha o corpo e a cobra.
-- `theme="dark"`: cores da cobra e contorno pensados pra fundo escuro.
-- `size="small"` ou `"normal"`: nível de detalhe. O padrão é `auto`.
-- `static`: desliga a animação.
-- `flat`: cores chapadas, sem degradê.
-- `decorativo`: ignora o mouse e o clique, e fica escondido pra leitores de tela.
-- `snake="idle follow explore click"`: comportamentos da cobra (parada ondulando, cabeça seguindo o mouse, corpo mudando de forma, reação ao clique).
+- `pose`: one of the poses above.
+- `facing="left"`: mirrors the body and the snake.
+- `theme="dark"`: snake colors and outline made for dark backgrounds.
+- `size="small"` or `"normal"`: level of detail. The default is `auto`.
+- `static`: turns the animation off.
+- `flat`: flat colors, no gradient.
+- `decorativo`: ignores the mouse and clicks, and is hidden from screen readers.
+- `snake="idle follow explore click"`: snake behaviors (swaying in place, head following the mouse, body changing shape, reacting to a click).
 
 ## JavaScript
 
 ```js
-const gato = document.querySelector("cat-snake");
+const cat = document.querySelector("cat-snake");
 
-gato.setPose("sit-front");
-gato.lookAt(event.clientX, event.clientY);
-gato.startle(); // susto
+cat.setPose("sit-front");
+cat.lookAt(event.clientX, event.clientY);
+cat.startle();
 
 document.addEventListener("catsnake:click", (e) => {
-  console.log(e.detail.part); // "cat" ou "snake"
+  console.log(e.detail.part); // "cat" or "snake"
 });
 ```
 
-## Onde mexer no código
+## Where to change the code
 
-No `cat-snake.js`, os blocos são: `STYLE` (cores), `PARTS` (cabeças), `POSES` (cada pose), `SnakeRig` (a cobra), `CatRig` (o gato) e `CatSnake` (o elemento). Pra mudar só o visual, comece por `PARTS` e `POSES`. As regras do desenho ficam no `CLAUDE.md`.
+In `cat-snake.js`, the blocks are: `STYLE` (colors), `PARTS` (heads), `POSES` (each pose), `SnakeRig` (the snake), `CatRig` (the cat) and `CatSnake` (the element). To change only the look, start with `PARTS` and `POSES`. The drawing rules are in `CLAUDE.md` (in Portuguese).
 
 ## Status
 
-Em desenvolvimento. Falta:
+In development. Still to do:
 
-- [ ] terminar as poses `sit-front`, `sit-back-down` e `sit-back-up`
-- [ ] transição suave na troca de pose (hoje ela é instantânea)
-- [ ] pose em pé parada
+- [ ] finish the `sit-front`, `sit-back-down` and `sit-back-up` poses
+- [ ] smooth transition when changing poses (today it is instant)
+- [ ] standing still pose

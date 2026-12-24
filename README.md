@@ -1,7 +1,7 @@
 # Catolho.py [SITE](https://felipebsa.github.io/cat-snake/)
 
 
-Mascote 2D de um gato laranja com uma cobra no lugar do rabo, feito como Web Component em JavaScript puro. Sem dependências: um arquivo só (`cat-snake.js`) com o desenho em SVG e a animação.
+Mascote 2D de um gato laranja com uma cobra no lugar do rabo, feito como Web Component em JavaScript puro. Sem dependências: um arquivo só (`cat-snake.js`) com o desenho em SVG e a animação. Ele aparece no meu [portfólio técnico](https://felipebsa.com.br/tecnico/).
 
 ![Mascote deitado, com a cobra levantada](design/master.png)
 
@@ -68,6 +68,6 @@ No `cat-snake.js`, os blocos são: `STYLE` (cores), `PARTS` (cabeças), `POSES` 
 
 Em desenvolvimento. Falta:
 
-- [ ] encurtar a boca da cobra
+- [ ] terminar as poses `sit-front`, `sit-back-down` e `sit-back-up`
 - [ ] transição suave na troca de pose (hoje ela é instantânea)
 - [ ] pose em pé parada
